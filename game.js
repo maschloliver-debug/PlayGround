@@ -39,10 +39,16 @@ for(const x of [-2.22,2.22]){const skirt=new THREE.Mesh(new THREE.BoxGeometry(.2
 for(const x of [-2.45,2.45])for(const z of [-2.35,2.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.82,.82,.68,20),new THREE.MeshStandardMaterial({color:0x090b0d,metalness:.15,roughness:.55}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.82,z);wheel.castShadow=true;g.add(wheel);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.71,12),new THREE.MeshStandardMaterial({color:0xdde5ec,metalness:.85,roughness:.18}));rim.rotation.z=Math.PI/2;rim.position.set(x,.82,z);g.add(rim)}
 for(const x of [-1.35,1.35]){const head=new THREE.Mesh(new THREE.BoxGeometry(.75,.18,.12),new THREE.MeshBasicMaterial({color:0xdffaff}));head.position.set(x,1.72,-3.78);g.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.75,.22,.12),new THREE.MeshBasicMaterial({color:0xff3b24}));tail.position.set(x,1.45,3.55);g.add(tail)}
 const spoiler=new THREE.Group();const wing=new THREE.Mesh(new THREE.BoxGeometry(4.5,.18,.7),paint);wing.position.y=.15;spoiler.add(wing);for(const x of [-1.65,1.65]){const support=new THREE.Mesh(new THREE.BoxGeometry(.16,.75,.16),paint);support.position.set(x,-.3,.05);spoiler.add(support)}spoiler.position.set(0,2.05,3.15);g.add(spoiler);return g}
-const car=makeCar(0xffa21a);car.position.set(0,.1,-18);scene.add(car);
-const ai=makeCar(0x1d63b7);ai.position.set(0,.1,15);scene.add(ai);
+const car=makeCar(0x1590ff);
+const boostFlame=new THREE.Group();
+for(const x of [-1.25,1.25]){const flame=new THREE.Mesh(new THREE.ConeGeometry(.38,3.2,12),new THREE.MeshBasicMaterial({color:0xffa52b,transparent:true,opacity:.85}));flame.rotation.x=-Math.PI/2;flame.position.set(x,.75,4.2);boostFlame.add(flame)}
+boostFlame.visible=false;car.add(boostFlame);
+car.position.set(0,.1,-18);scene.add(car);
+const ai=makeCar(0xff5a32);ai.position.set(0,.1,15);scene.add(ai);
 
 const ball=new THREE.Mesh(new THREE.SphereGeometry(2.2,32,20),new THREE.MeshStandardMaterial({color:0xf4f4e8,roughness:.45}));ball.position.set(0,2.2,0);ball.castShadow=true;scene.add(ball);ball.userData.vel=new THREE.Vector3();
+// Large glowing goal frames
+for(const z of [-60,60]){const goal=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color:z<0?0x168cff:0xff4d32,transparent:true,opacity:.85});for(const x of [-9,9]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,8,16),mat);post.position.set(x,4,z);goal.add(post)}const bar=new THREE.Mesh(new THREE.BoxGeometry(18.7,.7,.7),mat);bar.position.set(0,8,z);goal.add(bar);scene.add(goal)}
 const goalLight=new THREE.PointLight(0xffaa33,0,20);
 scene.add(goalLight);
 
@@ -57,7 +63,7 @@ function goal(team){if(team==='blue')blue++;else red++;document.getElementById(t
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.033);last=now;if(!playing||paused){renderer.render(scene,camera);return}
  time-=dt;if(time<=0){time=0;playing=false;announce(blue===red?'DRAW':(blue>red?'BLUE WINS':'RED WINS'))} document.getElementById('timer').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
  if(cooldown>0){cooldown-=dt}else{
- let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let turn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let speed=turn;car.rotation.y+=turn*-2.1*dt;const heading=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));let drive=forward*14*(keys[' ']&&boost>0?1.55:1);car.position.addScaledVector(heading,drive*dt);if(keys[' ']&&boost>0&&forward){boost-=28*dt}else boost=Math.min(100,boost+5*dt);car.position.x=THREE.MathUtils.clamp(car.position.x,-34,34);car.position.z=THREE.MathUtils.clamp(car.position.z,-58,58);
+ let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let turn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let speed=turn;car.rotation.y+=turn*-2.1*dt;const heading=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));let drive=forward*14*(keys[' ']&&boost>0?1.55:1);car.position.addScaledVector(heading,drive*dt);if(keys[' ']&&boost>0&&forward){boostFlame.visible=true;boost-=28*dt}else{boostFlame.visible=false;boost}=Math.min(100,boost+5*dt);car.position.x=THREE.MathUtils.clamp(car.position.x,-34,34);car.position.z=THREE.MathUtils.clamp(car.position.z,-58,58);
  ai.rotation.y=Math.atan2(ball.position.x-ai.position.x,ball.position.z-ai.position.z);const ah=new THREE.Vector3(Math.sin(ai.rotation.y),0,Math.cos(ai.rotation.y));ai.position.addScaledVector(ah,10*dt);ai.position.x=THREE.MathUtils.clamp(ai.position.x,-34,34);ai.position.z=THREE.MathUtils.clamp(ai.position.z,-58,58);
  }
  document.getElementById('boostFill').style.width=boost+'%';
