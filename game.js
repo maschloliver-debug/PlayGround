@@ -1,16 +1,24 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x69baf5); scene.fog=new THREE.Fog(0x69baf5,90,190);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x62b8ed); scene.fog=new THREE.Fog(0x69baf5,90,190);
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,300);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+// soft stadium atmosphere
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(4,20,12),new THREE.MeshBasicMaterial({color:0xfff1bd}));sunGlow.position.set(-58,78,-80);scene.add(sunGlow);
 scene.add(new THREE.HemisphereLight(0xffffff,0x287a52,2.2)); const sun=new THREE.DirectionalLight(0xffffff,3); sun.position.set(-30,70,30); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=sun.shadow.camera.bottom=-70; sun.shadow.camera.right=sun.shadow.camera.top=70; scene.add(sun);
 
-const field=new THREE.Mesh(new THREE.BoxGeometry(72,1,120),new THREE.MeshStandardMaterial({color:0x58b84c,roughness:.8})); field.position.y=-.5; field.receiveShadow=true; scene.add(field);
+// Procedural lawn texture
+const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#55a84a';ctx.fillRect(0,0,256,256);for(let i=0;i<800;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.025)':'rgba(12,70,30,.035)';ctx.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*5,2+Math.random()*5)}const grass=new THREE.CanvasTexture(canvas);grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(12,20);
+const field=new THREE.Mesh(new THREE.BoxGeometry(72,1,120),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.86,map:grass})); field.position.y=-.5; field.receiveShadow=true; scene.add(field);
 function line(w,d,x,z,c=0xffffff){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9}));m.position.set(x,.02,z);scene.add(m)}
 line(.35,120,0,0); line(72,.35,0,0); line(72,.35,0,-60); line(72,.35,0,60);
 for(let i=-50;i<51;i+=6)line(.12,2,i<-15?i:999,999);
 const ringGeo=new THREE.TorusGeometry(8,.25,8,40); const blueRing=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x57aaff})); blueRing.position.set(0,1,-60); blueRing.rotation.x=Math.PI/2; scene.add(blueRing); const redRing=blueRing.clone(); redRing.material=redRing.material.clone(); redRing.material.color.set(0xff6655); redRing.position.z=60; scene.add(redRing);
 
+// stadium floodlights and crowd atmosphere
+for(const side of [-1,1]){for(const z of [-48,48]){const mast=new THREE.Mesh(new THREE.BoxGeometry(.35,22,.35),new THREE.MeshStandardMaterial({color:0x33404d,metalness:.7,roughness:.25}));mast.position.set(side*48,11,z);scene.add(mast);const panel=new THREE.Mesh(new THREE.BoxGeometry(7,3,.5),new THREE.MeshStandardMaterial({color:0xeef7ff,emissive:0xcfeaff,emissiveIntensity:.8}));panel.position.set(side*48,21,z);scene.add(panel)}}
+// distant clouds
+for(let i=0;i<18;i++){const cloud=new THREE.Group();for(let j=0;j<3;j++){const puffy=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2,10,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));puffy.position.set(j*4,Math.random()*1.2,0);cloud.add(puffy)}cloud.position.set(-90+i*11,55+Math.random()*12,-75-Math.random()*30);scene.add(cloud)}
 // stadium walls and stands
 const wallMat=new THREE.MeshStandardMaterial({color:0xe6e6dc,roughness:.7});
 for(const z of [-61,61]){const w=new THREE.Mesh(new THREE.BoxGeometry(74,7,1),wallMat);w.position.set(0,3,z);w.receiveShadow=true;scene.add(w)}
