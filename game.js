@@ -21,7 +21,16 @@ const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e
 
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const set=v=>{keys[k]=v;b.classList.toggle('active',v)};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false))});
 
-function makeCar(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(4,1,7),new THREE.MeshStandardMaterial({color,metalness:.15,roughness:.35}));body.position.y=1.2;body.castShadow=true;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(3,1.1,3),new THREE.MeshStandardMaterial({color:0x101820,metalness:.4,roughness:.2}));cabin.position.set(0,2,-.5);cabin.castShadow=true;g.add(cabin);for(const x of [-2.1,2.1])for(const z of [-2.2,2.2]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.55,16),new THREE.MeshStandardMaterial({color:0x111111}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.75,z);wheel.castShadow=true;g.add(wheel)}return g}
+function makeCar(color){const g=new THREE.Group();
+const paint=new THREE.MeshPhysicalMaterial({color,metalness:.42,roughness:.24,clearcoat:1,clearcoatRoughness:.12});
+const body=new THREE.Mesh(new THREE.BoxGeometry(4.6,1.05,7.2),paint);body.position.set(0,1.25,-.15);body.castShadow=true;g.add(body);
+const hood=new THREE.Mesh(new THREE.BoxGeometry(4.2,.45,2.5),paint);hood.position.set(0,1.95,-2.35);hood.rotation.x=-.12;hood.castShadow=true;g.add(hood);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(3.05,1.15,3.15),new THREE.MeshPhysicalMaterial({color:0x10243a,metalness:.25,roughness:.12,transparent:true,opacity:.92}));cabin.position.set(0,2.15,-.15);cabin.castShadow=true;g.add(cabin);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(3.2,.16,2.15),paint);roof.position.set(0,2.82,-.15);roof.castShadow=true;g.add(roof);
+for(const x of [-2.22,2.22]){const skirt=new THREE.Mesh(new THREE.BoxGeometry(.22,.38,5.8),new THREE.MeshStandardMaterial({color:0x111722,metalness:.5,roughness:.25}));skirt.position.set(x,.62,.15);skirt.castShadow=true;g.add(skirt)}
+for(const x of [-2.45,2.45])for(const z of [-2.35,2.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.82,.82,.68,20),new THREE.MeshStandardMaterial({color:0x090b0d,metalness:.15,roughness:.55}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.82,z);wheel.castShadow=true;g.add(wheel);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.71,12),new THREE.MeshStandardMaterial({color:0xdde5ec,metalness:.85,roughness:.18}));rim.rotation.z=Math.PI/2;rim.position.set(x,.82,z);g.add(rim)}
+for(const x of [-1.35,1.35]){const head=new THREE.Mesh(new THREE.BoxGeometry(.75,.18,.12),new THREE.MeshBasicMaterial({color:0xdffaff}));head.position.set(x,1.72,-3.78);g.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.75,.22,.12),new THREE.MeshBasicMaterial({color:0xff3b24}));tail.position.set(x,1.45,3.55);g.add(tail)}
+const spoiler=new THREE.Group();const wing=new THREE.Mesh(new THREE.BoxGeometry(4.5,.18,.7),paint);wing.position.y=.15;spoiler.add(wing);for(const x of [-1.65,1.65]){const support=new THREE.Mesh(new THREE.BoxGeometry(.16,.75,.16),paint);support.position.set(x,-.3,.05);spoiler.add(support)}spoiler.position.set(0,2.05,3.15);g.add(spoiler);return g}
 const car=makeCar(0xffa21a);car.position.set(0,.1,-18);scene.add(car);
 const ai=makeCar(0x1d63b7);ai.position.set(0,.1,15);scene.add(ai);
 
