@@ -32,6 +32,8 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.cla
 function update(dt){time+=dt;const p=player;p.inv=Math.max(0,p.inv-dt);p.att=Math.max(0,p.att-dt);p.dash=Math.max(0,p.dash-dt);let move=(keys.right?1:0)-(keys.left?1:0);if(move)p.facing=move;if(keys.attack&&p.att<=0){p.att=.28;p.dash=.12;shake=4;enemies.forEach(e=>{if(e.alive&&Math.abs(e.x-p.x)<78&&((p.facing>0&&e.x>=p.x)||(p.facing<0&&e.x<=p.x))){e.hp--;e.x+=p.facing*18;shake=7;if(e.hp<=0)e.alive=false}})}
 if(keys.up&&p.on){p.vy=-620;p.on=false}p.vx+=(move*(p.dash?920:420)-p.vx)*Math.min(1,dt*12);p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.on=false;if(p.y>H+200){p.hp-=25;p.x=checkpoint;p.y=ground()-p.h;p.vy=0;p.vx=0}
 plats.forEach(pl=>{if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&p.y+p.h>=pl.y&&p.y+p.h-pl.vy<pl.y+22&&p.vy>=0){p.y=pl.y-p.h;p.vy=0;p.on=true}});
+const mainFloor=ground();
+if(p.y+p.h>=mainFloor&&p.vy>=0){p.y=mainFloor-p.h;p.vy=0;p.on=true}
 if(p.x>1100&&checkpoint<1100){checkpoint=1100;toast('CHECKPOINT!')}if(p.x>4100&&checkpoint<4100){checkpoint=4100;toast('CHECKPOINT!')}if(p.x>6500&&checkpoint<6500){checkpoint=6500;toast('FINAL RIFT!')}
 p.x=Math.max(0,Math.min(7200,p.x));
 for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*dt;if(e.x<Math.max(0,e.origin||0)||e.x>e.origin+180)e.vx*=-1;if(hit(p,e,10)&&p.inv<=0){p.hp-=12;p.inv=1.2;p.vx=(p.x<e.x?-1:1)*380;p.vy=-260;shake=12}}
